@@ -1,0 +1,295 @@
+
+# Day 1 — RISC-V Compilation, Optimization and Debugging
+
+## 1. Objective
+
+The objective of this lab is to understand the RISC-V software compilation flow, compiler optimization, instruction-level debugging, and signed and unsigned integer representation.
+
+## 2. Tools and Technologies
+
+| Tool | Purpose |
+|---|---|
+| GCC | Native C compilation |
+| RISC-V GNU Toolchain | RISC-V cross-compilation |
+| Spike | RISC-V instruction set simulation |
+| Proxy Kernel (pk) | Runtime environment |
+| Objdump | Machine code disassembly |
+| Linux | Development environment |
+| GitHub Codespaces | Cloud-based development |
+
+## 3. RISC-V Compilation Flow
+
+```mermaid
+flowchart TD
+    A[C Source Program] --> B[Compiler]
+    B --> C[Assembly Code]
+    C --> D[Assembler]
+    D --> E[Object Code]
+    E --> F[Linker]
+    F --> G[ELF Executable]
+    G --> H[Spike Simulator]
+    H --> I[Program Output]
+```
+
+## 4. Native GCC Compilation
+
+Native compilation converts a C program into an executable compatible with the host processor.
+
+### Compilation
+
+```bash
+gcc sum1ton.c -o sum1ton
+```
+
+### Execution
+
+```bash
+./sum1ton
+```
+
+The program calculates the sum of natural numbers from 1 to N.
+
+Mathematical reference:
+
+Sum = N(N+1)/2
+
+For N = 9, the expected result is 45.
+
+## 5. RISC-V Cross-Compilation
+
+Cross-compilation generates executable machine instructions for a target architecture different from the host architecture.
+
+```bash
+riscv64-unknown-elf-gcc -O1 -march=rv64im -mabi=lp64 sum1ton.c -o sum1ton.elf
+```
+
+### Command Explanation
+
+| Parameter | Description |
+|---|---|
+| riscv64-unknown-elf-gcc | RISC-V cross-compiler |
+| -O1 | Compiler optimization level |
+| -march=rv64im | Target instruction set architecture |
+| -mabi=lp64 | Application binary interface |
+| -o | Specifies the output filename |
+
+## 6. Compiler Optimization
+
+Compiler optimization improves program efficiency while preserving its defined functionality.
+
+| Optimization Level | Description |
+|---|---|
+| -O0 | Disable most optimizations |
+| -O1 | Basic optimization |
+| -O2 | Additional optimization |
+| -O3 | Aggressive performance optimization |
+| -Os | Optimize for code size |
+
+### Comparing Optimization Levels
+
+```bash
+riscv64-unknown-elf-gcc -O0 -march=rv64im -mabi=lp64 -S sum1ton.c -o sum_O0.s
+```
+
+```bash
+riscv64-unknown-elf-gcc -O2 -march=rv64im -mabi=lp64 -S sum1ton.c -o sum_O2.s
+```
+
+```bash
+diff -u sum_O0.s sum_O2.s
+```
+
+Optimization can reduce unnecessary instructions, execution time, and memory usage depending on the program.
+
+## 7. Disassembly
+
+Disassembly converts encoded machine instructions into human-readable assembly instructions.
+
+```bash
+riscv64-unknown-elf-objdump -d sum1ton.elf
+```
+
+To save the disassembly:
+
+```bash
+riscv64-unknown-elf-objdump -d sum1ton.elf > sum1ton.asm
+```
+
+Disassembly helps analyze:
+
+- RISC-V instructions
+- Register allocation
+- Memory addresses
+- Arithmetic operations
+- Branch instructions
+- Program control flow
+
+## 8. Spike Simulator
+
+Spike is a functional simulator for the RISC-V Instruction Set Architecture.
+
+### Program Execution
+
+```bash
+spike pk sum1ton.elf
+```
+
+Spike executes RISC-V machine instructions and provides the program output without requiring a physical RISC-V processor.
+
+## 9. Instruction-Level Debugging
+
+Debugging is the process of identifying and analyzing errors and understanding program behavior.
+
+```bash
+spike -d pk sum1ton.elf
+```
+
+Using interactive debugging, we can inspect:
+
+- Program counter
+- General-purpose registers
+- Instruction execution
+- Arithmetic results
+- Branch operations
+- Processor state
+
+### Debugging Flow
+
+```mermaid
+flowchart TD
+    A[RISC-V Executable] --> B[Spike Debug Mode]
+    B --> C[Instruction Execution]
+    C --> D[Register Inspection]
+    D --> E[Result Analysis]
+```
+
+## 10. Signed and Unsigned Integer Representation
+
+### Unsigned Integers
+
+Unsigned integers represent zero and positive numbers.
+
+For an n-bit unsigned integer:
+
+- Minimum = 0
+- Maximum = 2^n - 1
+
+### Signed Integers
+
+Signed integers represent negative numbers, zero, and positive numbers.
+
+For an n-bit two's-complement signed integer:
+
+- Minimum = -2^(n-1)
+- Maximum = 2^(n-1) - 1
+
+### Integer Limits
+
+| Bit Width | Unsigned Range | Signed Range |
+|---|---|---|
+| 10-bit | 0 to 1023 | -512 to 511 |
+| 32-bit | 0 to 4294967295 | -2147483648 to 2147483647 |
+| 64-bit | 0 to 18446744073709551615 | -9223372036854775808 to 9223372036854775807 |
+
+Unsigned arithmetic wraps modulo 2^n. Signed integer overflow in C is undefined behavior.
+
+## 11. Source Files
+
+| File | Description |
+|---|---|
+| sum1ton.c | Sum of natural numbers |
+| unsignedHighest.c | Unsigned integer limits |
+| signedHighest.c | Signed integer limits |
+| sum1ton.asm | RISC-V disassembly |
+
+[View Source Code](./Source_Code/)
+
+[View Assembly Code](./Assembly/)
+
+## 12. Experimental Screenshots
+
+The following screenshots document the practical experiments performed during the lab.
+
+### RISC-V Disassembly
+
+![Disassembly](./Screenshots/01_Disassembly.png)
+
+### RISC-V Compilation
+
+![Compilation](./Screenshots/02_RISCV_Compilation.png)
+
+### Compiler Optimization
+
+![Optimization](./Screenshots/03_Optimized_Assembly.png)
+
+### GCC and Spike Execution
+
+![Execution](./Screenshots/04_GCC_Spike_Output.png)
+
+### Spike Debugging
+
+![Debugging](./Screenshots/05_Spike_Debug.png)
+
+### Register Analysis
+
+![Registers](./Screenshots/06_Register_Debug.png)
+
+### Unsigned Integer Representation
+
+![Unsigned Integer](./Screenshots/07_Unsigned_64bit.png)
+
+### Unsigned Integer Overflow
+
+![Unsigned Overflow](./Screenshots/08_Unsigned_Overflow.png)
+
+### Signed Integer Limits
+
+![Signed Limits](./Screenshots/12_Signed_Limits.png)
+
+[View All Experimental Screenshots](./Screenshots/)
+
+## 13. Learning Outcomes
+
+- Understood native compilation and cross-compilation.
+- Explored the RISC-V GNU Toolchain.
+- Understood the purpose of compiler optimization.
+- Analyzed RISC-V assembly instructions.
+- Practiced instruction-level debugging using Spike.
+- Studied processor registers and instruction execution.
+- Understood signed and unsigned integer representation.
+- Calculated theoretical integer limits.
+
+## 14. Results and Limitations
+
+The experiments demonstrate the relationship between C programming, assembly instructions, machine code, and processor execution.
+
+Integer-limit outputs should be compared against the theoretical reference values. No quantitative optimization speedup is claimed.
+
+The compilation commands are reference examples and require a compatible RISC-V toolchain and proxy kernel.
+
+## 15. Conclusion
+
+Day 1 established the fundamental understanding of RISC-V software compilation, instruction execution, optimization, and debugging.
+
+These concepts provide the foundation for understanding processor architecture, RTL design, and hardware-software interaction.
+
+## Author
+
+**Macherla Pranay**
+
+B.Tech — Electronics and Communication Engineering
+
+Digital VLSI | RTL Design | RISC-V Processor Architecture
+
+## Acknowledgements
+
+- [RISC-V International](https://riscv.org/)
+- [RISC-V GNU Toolchain](https://github.com/riscv-collab/riscv-gnu-toolchain)
+- [Spike Simulator](https://github.com/riscv-software-src/riscv-isa-sim)
+- VSD RISC-V Workshop developers and contributors
+
+Third-party materials remain subject to their original licenses and copyright notices.
+
+---
+
+[Back to Main Repository](../README.md)
