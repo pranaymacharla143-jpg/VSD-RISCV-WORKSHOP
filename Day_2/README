@@ -1,0 +1,399 @@
+
+# Day 2 — RISC-V Assembly Programming and RTL Simulation
+
+## 1. Objective
+
+The objective of this lab is to understand the relationship between C programming, RISC-V assembly instructions, firmware generation, processor microarchitecture, and RTL simulation using the existing PicoRV32 processor core.
+
+## 2. Tools and Technologies
+
+| Tool | Purpose |
+|---|---|
+| RISC-V GNU Toolchain | Cross-compilation |
+| C Programming | Application development |
+| RISC-V Assembly | Low-level programming |
+| Verilog HDL | Hardware description |
+| PicoRV32 | RISC-V processor RTL |
+| Icarus Verilog | RTL compilation |
+| VVP | Simulation execution |
+| Python | Firmware conversion |
+| Linux | Development environment |
+| GitHub Codespaces | Cloud-based development |
+
+## 3. Complete Hardware-Software Flow
+
+```mermaid
+flowchart TD
+    A[C Program] --> C[Compilation and Linking]
+    B[Assembly Program] --> C
+    C --> D[ELF Executable]
+    D --> E[Firmware HEX]
+    E --> F[32-bit Firmware HEX]
+    F --> G[Simulated Memory]
+    G <--> H[PicoRV32 Processor RTL]
+    I[Verilog Testbench] --> H
+    H --> J[Simulation Results]
+```
+
+## 4. C and Assembly Programming
+
+C programming provides a high-level method of describing application functionality.
+
+Assembly language provides low-level instructions that directly correspond to the processor's instruction set.
+
+### Relevant Source Files
+
+| File | Description |
+|---|---|
+| 1ton_custom.c | Custom C program |
+| 1to9_custom.c | Sum calculation program |
+| load.S | Assembly routines |
+| syscalls.c | Runtime support |
+
+The C and assembly files are compiled and linked to generate an ELF executable.
+
+## 5. RISC-V Instruction Set Architecture
+
+RISC-V is an open-standard Instruction Set Architecture used for processor development.
+
+The ISA defines the instructions and programmer-visible behavior supported by a processor.
+
+### RISC-V Variants
+
+| Variant | Description |
+|---|---|
+| RV32I | 32-bit base integer instruction set |
+| RV32M | Integer multiplication and division extension for RV32 |
+| RV32IM | Base integer ISA with multiplication and division |
+| RV64I | 64-bit base integer instruction set |
+| RV64IM | 64-bit integer ISA with multiplication and division |
+
+### Common RISC-V Instructions
+
+| Instruction | Function |
+|---|---|
+| ADD | Addition |
+| SUB | Subtraction |
+| ADDI | Addition with immediate |
+| LW | Load word |
+| SW | Store word |
+| BEQ | Branch if equal |
+| BNE | Branch if not equal |
+| JAL | Jump and link |
+| MUL | Multiplication |
+| DIV | Division |
+
+MUL and DIV require the appropriate multiplication and division extension.
+
+## 6. ISA and Microarchitecture
+
+| ISA | Microarchitecture |
+|---|---|
+| Defines what the processor does | Defines how the processor does it |
+| Software-visible specification | Internal hardware implementation |
+| Defines supported instructions | Defines datapath and control logic |
+| Example: RV32IM | Example: PicoRV32 |
+
+Different processor microarchitectures can implement the same instruction set architecture.
+
+## 7. PicoRV32 Processor
+
+PicoRV32 is a configurable, open-source RISC-V processor core implemented in Verilog HDL.
+
+It provides a compact hardware implementation of the RISC-V architecture with configurable features.
+
+### Major Processor Components
+
+- Program counter
+- Register file
+- Instruction decoder
+- Arithmetic Logic Unit (ALU)
+- Control logic
+- Memory interface
+- Instruction execution logic
+
+### Conceptual Processor Architecture
+
+```mermaid
+flowchart TD
+    A[Instruction Memory] --> B[Instruction Fetch]
+    B --> C[Instruction Decoder]
+    C --> D[Control Unit]
+    C --> E[Register File]
+    E --> F[ALU]
+    D --> F
+    F --> G[Memory Interface]
+    G <--> H[Data Memory]
+    F --> I[Register Write Back]
+    I --> E
+```
+
+This diagram represents the conceptual organization of a processor rather than the exact internal PicoRV32 implementation.
+
+## 8. RTL Design
+
+Register Transfer Level describes digital hardware in terms of registers, data transfers, and logical operations.
+
+Verilog HDL is used to describe the hardware behavior of the processor.
+
+### RTL Components Studied
+
+- Processor configuration parameters
+- Input and output ports
+- Clock and reset signals
+- Memory interface signals
+- Register operations
+- Control logic
+- Verification-related interfaces
+
+### Common Processor Signals
+
+| Signal | Purpose |
+|---|---|
+| clk | Clock input |
+| resetn | Active-low reset |
+| mem_valid | Indicates a valid memory request |
+| mem_ready | Indicates memory response readiness |
+| mem_addr | Memory address |
+| mem_wdata | Memory write data |
+| mem_rdata | Memory read data |
+| mem_wstrb | Memory byte-write enables |
+
+## 9. Firmware Generation
+
+Firmware contains the machine instructions and associated data required by the processor.
+
+The RISC-V compiler and linker generate an ELF executable. Conversion utilities transform the executable into hexadecimal data suitable for simulated memory initialization.
+
+### Firmware Generation Flow
+
+```mermaid
+flowchart TD
+    A[C Source Code] --> C[RISC-V Toolchain]
+    B[Assembly Source Code] --> C
+    C --> D[ELF Executable]
+    D --> E[HEX Conversion]
+    E --> F[firmware.hex]
+    F --> G[Python Conversion Script]
+    G --> H[firmware32.hex]
+    H --> I[Simulated Memory]
+```
+
+### Firmware Files
+
+| File | Description |
+|---|---|
+| firmware.elf | Linked firmware executable |
+| firmware.hex | Hexadecimal firmware representation |
+| firmware32.hex | 32-bit memory-word representation |
+| hex8tohex32.py | Firmware conversion utility |
+| start.ld | Startup linker configuration |
+| syscalls.c | Runtime and system-call support |
+
+The exact memory layout, byte ordering, and conversion options depend on the original workshop build scripts.
+
+## 10. Verilog Testbench
+
+A testbench is used to simulate and observe the behavior of a hardware design.
+
+The testbench provides the environment required for processor execution.
+
+### Testbench Functions
+
+- Generate clock signals.
+- Apply reset signals.
+- Model the memory environment.
+- Initialize memory using firmware.
+- Monitor processor execution.
+- Observe simulation results.
+
+### RTL Simulation Architecture
+
+```mermaid
+flowchart TD
+    A[Verilog Testbench] --> B[Clock and Reset]
+    B --> C[PicoRV32 RTL]
+    D[firmware32.hex] --> E[Simulated Memory]
+    E <--> C
+    C --> F[Simulation Output]
+    F --> G[Functional Analysis]
+```
+
+## 11. RTL Simulation
+
+RTL simulation allows the processor hardware behavior to be studied before physical implementation.
+
+### Locate Required Files
+
+```bash
+find . -type f \( -name "picorv32.v" -o -name "testbench.v" -o -name "rv32im.sh" \)
+```
+
+### Execute Workshop Simulation Script
+
+From the original script's intended working directory:
+
+```bash
+bash rv32im.sh
+```
+
+The original workshop script handles the configured firmware build and simulation flow.
+
+The script and its dependencies should be inspected before execution.
+
+## 12. Repository Structure
+
+```text
+Day_2/
+├── README.md
+├── Source_Code/
+│   ├── 1ton_custom.c
+│   ├── 1to9_custom.c
+│   ├── hello.c
+│   └── syscalls.c
+├── Assembly/
+│   ├── load.S
+│   └── 1ton_custom.asm
+├── RTL/
+│   ├── picorv32.v
+│   ├── testbench.v
+│   └── rv32im.sh
+├── Firmware/
+│   ├── firmware.hex
+│   ├── firmware32.hex
+│   ├── hex8tohex32.py
+│   └── start.ld
+└── Screenshots/
+```
+
+The structure above is a documentation layout. Preserve the original relative paths and dependencies required by the simulation scripts.
+
+## 13. Experimental Screenshots
+
+### C Source Program
+
+![C Program](./Screenshots/01_C_Program.png)
+
+### RISC-V Assembly Code
+
+![Assembly Code](./Screenshots/02_Assembly_Code.png)
+
+### C and Assembly Execution
+
+![Execution](./Screenshots/03_C_ASM_Execution.png)
+
+### Assembly Disassembly
+
+![Disassembly](./Screenshots/04_ASM_Disassembly.png)
+
+### PicoRV32 Configuration Parameters
+
+![Processor Parameters](./Screenshots/05_PicoRV32_Parameters.png)
+
+### Processor Interfaces
+
+![Processor Interfaces](./Screenshots/06_PicoRV32_Interfaces.png)
+
+### RVFI Signals
+
+![RVFI](./Screenshots/07_RVFI_Signals.png)
+
+### RTL Parameters
+
+![RTL Parameters](./Screenshots/08_RTL_Parameters.png)
+
+### RTL Ports
+
+![RTL Ports](./Screenshots/09_RTL_Ports.png)
+
+### RTL Testbench
+
+![Testbench](./Screenshots/10_RTL_Testbench.png)
+
+### Memory Model
+
+![Memory Model](./Screenshots/11_Memory_Model.png)
+
+### RV32IM Simulation Script
+
+![Simulation Script](./Screenshots/12_RV32IM_Script.png)
+
+### Laboratory Setup
+
+![Lab Setup](./Screenshots/13_Lab_Setup.png)
+
+### RTL Simulation Results
+
+![RTL Simulation](./Screenshots/14_RTL_Simulation.png)
+
+### Firmware HEX
+
+![Firmware HEX](./Screenshots/15_Firmware_HEX.png)
+
+### 32-bit Firmware HEX
+
+![Firmware32 HEX](./Screenshots/16_Firmware32_HEX.png)
+
+## 14. Learning Outcomes
+
+- Understood the integration of C and assembly programming.
+- Explored RV32I and RV32IM instruction sets.
+- Understood ISA and microarchitecture differences.
+- Studied the PicoRV32 processor architecture.
+- Analyzed RTL configuration parameters and interfaces.
+- Understood the role of a Verilog testbench.
+- Explored ELF and firmware HEX generation.
+- Studied simulated memory initialization.
+- Understood hardware-software interaction.
+- Practiced processor-level RTL simulation.
+
+## 15. Results and Limitations
+
+The experiments demonstrate how software instructions can be executed through an existing RISC-V processor RTL model.
+
+The downloaded labs/1ton_custom.c file was found to be empty and must be recovered before reproducing the corresponding experiment.
+
+The original simulation dependencies and relative paths must be preserved.
+
+Full functional regression coverage, physical implementation, and timing closure are outside the scope of this lab.
+
+## 16. Future Scope
+
+- Implement individual RISC-V processor components.
+- Design an ALU and register file using Verilog.
+- Develop a single-cycle RV32I processor.
+- Explore pipelined processor architecture.
+- Study data and control hazards.
+- Develop SystemVerilog testbenches.
+- Explore synthesis and Static Timing Analysis.
+- Implement a complete RTL-to-GDSII flow.
+
+## 17. Conclusion
+
+Day 2 provided practical exposure to the relationship between software compilation, assembly programming, firmware generation, processor architecture, and RTL simulation.
+
+The lab established a foundation for further learning in Digital VLSI, processor microarchitecture, RTL design, and functional verification.
+
+## Author
+
+**Macherla Pranay**
+
+B.Tech — Electronics and Communication Engineering
+
+Digital VLSI | RTL Design | RISC-V Processor Architecture
+
+## Acknowledgements
+
+- [RISC-V International](https://riscv.org/)
+- [PicoRV32 Processor](https://github.com/YosysHQ/picorv32)
+- [RISC-V GNU Toolchain](https://github.com/riscv-collab/riscv-gnu-toolchain)
+- [Icarus Verilog](https://github.com/steveicarus/iverilog)
+- VSD RISC-V Workshop developers and contributors
+
+This repository documents my hands-on learning, experimentation, and technical analysis. The original PicoRV32 processor and workshop materials belong to their respective developers.
+
+All third-party source files remain subject to their original licenses and copyright notices.
+
+---
+
+[Back to Main Repository](../README.md)
